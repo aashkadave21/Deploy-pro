@@ -49,4 +49,47 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: record start time — covers the whole run, including any retry waits
+    start = time.time()
+
+    # Step 2: inner function that makes one attempt
+    # Defined here so message_text and system_instruction are in scope without passing them around
+    def _attempt():
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        return client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction),
+        )
+
+    # Step 3: decorate the attempt with tenacity retry
+    # stop_after_attempt(3)  → at most 3 attempts in total (not 3 extra retries)
+    # wait_exponential(...)  → waits 1 s, then up to 4 s, growing between attempts
+    # reraise=True           → after all attempts fail, the last exception propagates out
+    retrying_attempt = retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=4),
+        reraise=True,
+    )(_attempt)
+
+    # Step 4: call the retried function; convert any final failure to GeminiAPIError
+    # handler.py catches GeminiAPIError and shows the employee a friendly message instead
+    try:
+        response = retrying_attempt()
+    except Exception as exc:
+        raise GeminiAPIError(f"Gemini failed after 3 attempts: {exc}") from exc
+
+    # Step 5: build and return the result dict
+    # reply      — response.text is None if Gemini returned no candidates; "" is the safe fallback
+    # usage      — three counts read directly from usage_metadata; never estimated
+    # duration   — wall time from first attempt to here, including any retry waits
+    usage = response.usage_metadata
+    return {
+        "reply": response.text or "",
+        "usage_metadata": {
+            "input_tokens": usage.prompt_token_count,
+            "output_tokens": usage.candidates_token_count,
+            "total_tokens": usage.total_token_count,
+        },
+        "duration": time.time() - start,
+    }

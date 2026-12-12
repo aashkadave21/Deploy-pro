@@ -35,11 +35,25 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
+
+
+Module 1:
+
+1. Walk me through your architecture. Why this many parts?
+Answer:
+My application follows a frontend-backend architecture. The frontend provides the chat interface, while the backend handles user requests and communicates with the Gemini API through a separate LLM client.
+
+2. What happens when the model's API fails or limits you?
+Answer:
+
+I implemented retry logic using exponential backoff to handle temporary API failures. The application makes a maximum of 3 attempts, with increasing waiting times of 1, 2 and 4 seconds. If all attempts fail, it returns a friendly error message instead of crashing.
+
+3. What data goes to the model, and should it?
+Answer:
+
+The application sends the user's question and the necessary context to the Gemini API to generate a response. I store the API key securely in the .env file and exclude it from Git using .gitignore. During development, I use made-up/sample data instead of real employee information to protect privacy.
+
+
+6. Which data structure or algorithm does your system rely on, and why?
+Answer:
+Module 1 uses exponential backoff, an algorithmic strategy for retrying failed API requests. The waiting time increases exponentially, such as 1, 2 and 4 seconds. This gives the external API time to recover instead of continuously sending requests.
