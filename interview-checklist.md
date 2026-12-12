@@ -57,3 +57,23 @@ The application sends the user's question and the necessary context to the Gemin
 6. Which data structure or algorithm does your system rely on, and why?
 Answer:
 Module 1 uses exponential backoff, an algorithmic strategy for retrying failed API requests. The waiting time increases exponentially, such as 1, 2 and 4 seconds. This gives the external API time to recover instead of continuously sending requests.
+
+
+
+
+Module 2:
+
+1. How do you know the AI's answer is right?
+Answer: I have used RAG to make AI's answer more reliable . before generating ans system searches the finance handbook and retrieves the relevant rules which AI uses as its source. i also used found_rule_ids() function to ensure that the AI can cite only rule IDs actually returned by the search, preventing fabricated citations 
+
+
+2. Which data structure or algorithm does your system rely on, and why?
+Answer: This module uses vector similarity search and Top K algorithm.
+the handbook rules are converted into embedding and stored in chroma Db
+When a user asks a question, the system compares its embedding with the stored rule vectors using cosine distance and retrieves the most relevant rules.
+
+
+3. 	What did you build, and how did you work?
+Answer : I built a handbook-based intelligent search system for FinnacleDesk. I implemented the logic to split the finance handbook into 12 individual rule passages, generate embeddings, search the ChromaDB collection, and retrieve the most relevant rules for a user question.
+I worked mainly on handbook_search.py, implementing split_into_rules(), search(), and found_rule_ids(). 
+
