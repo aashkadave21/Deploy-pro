@@ -163,4 +163,42 @@ A routing edge controls the loop and stops it after the final answer or four AI 
 I followed the G.U.I.D.E. workflow. First, I understood the existing code and clarified requirements. Then I created the requirements document, execution plan, and code-generation plan. After that, I implemented the two functions and tested them using the provided test suite
 
 
+MODULE 4:
+1. What is the agent not allowed to do, and how is that enforced?	
+Answer:
+The Agent is not allowd to make the financial decisions like approve or reject it can only read reciept using gemini claim.  So even if someone tries to do code injection he/she wont able to do.
+the decision is eforced using 3 python rules
+FIN-001, FIN-003, FIN-008
+The final decision is independent of AI
 
+
+
+2. Which data structure or algorithm does your system rely on, and why?
+
+Answer:
+The main data structure i have used is python tuples
+i have normalized the vector using .strip().lower() so difference it wont fail the duplicate check
+i have used python sets so that it wont take O(n) time instead it will complate it in O(1)
+
+
+
+3. What does one answer cost, and how slow is it?
+
+Answer:
+The main cost comes from the Gemini API call used to extract information from the receipt.
+
+The Python rule-checking function does not require an API call, so it has no additional AI token cost.
+
+Its execution is very fast. Duplicate lookup takes O(1) average time after building the set in O(n) time.
+
+The exact cost and response time depend on Gemini usage, receipt size, network latency and API pricing. I would measure actual latency and token usage rather than claim an unmeasured number.
+
+
+
+4. What did you build, and how did you work?
+
+Answer:
+I implemented decide_claim() in claim_rules.py using plain Python.
+i have followed the G.U.I.D.E. workflow: first inspected the existing files, documented questions and assumptions, understood the requirements, and then implemented the three financial policy checks.
+i kept the function pure, meaning it doesn't call AI, access files, query the database or check the system clock. All required information is passed through arguments.
+finally, I tested the implementation using the provided Module 4 tests, the complete test suite, the receipt-filing workflow and the project checker
