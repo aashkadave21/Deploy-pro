@@ -77,3 +77,49 @@ When a user asks a question, the system compares its embedding with the stored r
 Answer : I built a handbook-based intelligent search system for FinnacleDesk. I implemented the logic to split the finance handbook into 12 individual rule passages, generate embeddings, search the ChromaDB collection, and retrieve the most relevant rules for a user question.
 I worked mainly on handbook_search.py, implementing split_into_rules(), search(), and found_rule_ids(). 
 
+MODULE 3 A:
+
+1. Walk me through your architecture. Why this many parts?
+Answer: The architechture has three part
+first part is chat page in which http post with employee_id .
+The request goes to main server which has main.py and handler.py files .
+The main server opens mcp session and passes asker id .
+The mcp server converts the request in JSON format and request is filter by asker id and csv file is read and then expense claim is given .
+we have seperate MCP server for process isolation , tool usability and standard protocol.
+
+2. What data goes to the model, and should it?
+Answer:
+the model sees 
+a. tool name here its is get_my_expense_claims 
+b. tool description : it explain what tool has to return and that if 
+c. tool input schema
+d. tool output - json list of claims 
+
+the model should not see asker id and meta data.. 
+asker id and meta data is for tool and not model
+and yes the model should be able to see tools ouytput as it neeed to answer question given by user.
+yes it should be able to see the description 
+
+3. Made-up data only; keys in .env; the asker never taken from the message
+Answer:
+
+Answer:
+Use only made up employee and expense data.
+Keep all API keys in .env (gitignored).
+The asker_id must come exclusively from trusted request metadata 
+(ctx.request_context.meta), never from the AI model's message or tool arguments.
+
+
+
+4. What did you build, and how did you work?
+
+Answer: 
+i have worked using G.U.I.D.E method 
+started with the existing code then Kiro asked me 6 qs for reuirements 
+which included edge cases encoding emty results sorting ties etc.
+then executing plan was made : it listed the what will change and what will remnain same .Then code generation plan was made whcih include all codes then testing was done and code review and then interview questions.
+
+
+
+
+
