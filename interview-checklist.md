@@ -120,6 +120,47 @@ which included edge cases encoding emty results sorting ties etc.
 then executing plan was made : it listed the what will change and what will remnain same .Then code generation plan was made whcih include all codes then testing was done and code review and then interview questions.
 
 
+MODULE 3B:
+
+1. Walk me through your architecture. Why this many parts?
+our architechture follows agent based modular architechture.
+in this modeule we have 3 layers 
+Layer 1: guard - Stop unauthorized questions before they cost money.
+Layer 2: agent Loop - it is implemented in agent.py using labggraph and states.the agent has 2 main nodes tool node and 
+Layer 3: handler - manages accepts the requests starts the communication.recieves the user message , checks the employee,guard the request
+
+2. What is the agent not allowed to do, and how is that enforced?
+a. Cannot access another employee's data
+b. Cannot make more than 4 AI calls per message
+c. Cannot change state in the routing edge
+
+
+3. Which data structure or algorithm does your system rely on, and why?
+Answer :
+My system mainly relies on a Python list to maintain the conversation history and a bounded model-tool loop implemented using LangGraph.
+
+The conversation is stored as a list of Gemini Content objects. Whenever the user sends a message, the model makes a tool call, or a tool returns a result, the corresponding item is appended to this list.
+
+Answer:
+I use a list because Gemini needs the conversation in the correct chronological order, including user messages, model function calls, and tool responses.
+For the algorithm, I use a model-tool loop. First, Gemini decides whether it needs a tool or can answer directly. If it requests a tool, the tool node executes it and sends the result back to the model. This continues until the model generates a final answer or the maximum limit of four AI calls is reached.
+
+4. What did you build, and how did you work?
+
+Answer:
+In this module i have built 2 functions 
+refusal_for() in guard.py:
+It uses regular expressions to detect employee IDs like E012 in the user's message.
+It  compares the detected ID with the asker's ID.
+If the user asks for another employee's claims, it returns a refusal.
+
+Second, answer() in agent.py:
+It fetches the available tools from the MCP server.
+It creates a LangGraph StateGraph with two nodes: model_step and tool_step.
+The model decides whether to call a tool or generate a final answer.
+The tool node executes the requested tool and sends its result back to the model.
+A routing edge controls the loop and stops it after the final answer or four AI calls.
+I followed the G.U.I.D.E. workflow. First, I understood the existing code and clarified requirements. Then I created the requirements document, execution plan, and code-generation plan. After that, I implemented the two functions and tested them using the provided test suite
 
 
 
